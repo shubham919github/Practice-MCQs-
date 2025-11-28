@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Practice Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .setup-screen, .practice-screen, .results-screen {
+            display: none;
+        }
+
+        .setup-screen.active, .practice-screen.active, .results-screen.active {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        input[type="text"], input[type="number"], textarea, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .range-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 25px rgba(108, 117, 125, 0.4);
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .question-number {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            font-size: 1.05em;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .option-label {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .option.selected .option-label {
+            background: white;
+            color: #667eea;
+        }
+
+        .navigation {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .navigation button {
+            flex: 1;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.4s ease;
+            border-radius: 10px;
+        }
+
+        .summary {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item label {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .summary-item span {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-item.answered {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .result-item.unanswered {
+            border-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .result-q {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-a {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 30px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #667eea;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .content {
+                padding: 25px;
+            }
+
+            .range-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 MCQ Practice Platform</h1>
+            <p>Practice smarter, perform better</p>
+        </div>
+
+        <div class="content">
+            <!-- Setup Screen -->
+            <div class="setup-screen active" id="setupScreen">
+                <div class="form-group">
+                    <label for="topicName">Practice Topic</label>
+                    <input type="text" id="topicName" placeholder="e.g., Mathematics, Science, General Knowledge">
+                </div>
+
+                <div class="form-group">
+                    <label for="topicDesc">Description (Optional)</label>
+                    <textarea id="topicDesc" placeholder="Add any notes or context about this practice session..."></textarea>
+                </div>
+
+                <div class="toggle-switch">
+                    <label style="margin: 0;">Manual Range Selection</label>
+                    <label class="switch">
+                        <input type="checkbox" id="rangeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div id="totalQuestionsDiv" class="form-group">
+                    <label for="totalQuestions">Total Questions</label>
+                    <input type="number" id="totalQuestions" min="1" max="500" value="10">
+                </div>
+
+                <div id="rangeDiv" class="form-group" style="display: none;">
+                    <label>Question Range</label>
+                    <div class="range-inputs">
+                        <input type="number" id="rangeFrom" min="1" placeholder="From (e.g., 131)">
+                        <input type="number" id="rangeTo" min="1" placeholder="To (e.g., 140)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="optionsCount">Number of Options per Question</label>
+                    <select id="optionsCount">
+                        <option value="2">2 Options (A, B)</option>
+                        <option value="3">3 Options (A, B, C)</option>
+                        <option value="4" selected>4 Options (A, B, C, D)</option>
+                        <option value="5">5 Options (A, B, C, D, E)</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="startPractice()">Start Practice Session</button>
+            </div>
+
+            <!-- Practice Screen -->
+            <div class="practice-screen" id="practiceScreen">
+                <div class="summary">
+                    <div class="summary-item">
+                        <label>Topic:</label>
+                        <span id="displayTopic">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <label>Questions:</label>
+                        <span id="displayRange">-</span>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+
+                <div id="questionContainer"></div>
+
+                <div class="navigation">
+                    <button class="btn btn-secondary" onclick="prevQuestion()" id="prevBtn">Previous</button>
+                    <button class="btn" onclick="nextQuestion()" id="nextBtn">Next</button>
+                    <button class="btn" onclick="finishPractice()" id="finishBtn" style="display: none;">Finish & Review</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div class="results-screen" id="resultsScreen">
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalQStat">0</div>
+                        <div class="stat-label">Total Questions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="answeredStat">0</div>
+                        <div class="stat-label">Answered</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="unansweredStat">0</div>
+                        <div class="stat-label">Unanswered</div>
+                    </div>
+                </div>
+
+                <div class="summary">
+                    <div class="summary-item">
+                        <label>Topic:</label>
+                        <span id="resultsTopic">-</span>
+                    </div>
+                    <div class="summary-item">
+                        <label>Question Range:</label>
+                        <span id="resultsRange">-</span>
+                    </div>
+                </div>
+
+                <h3 style="margin: 25px 0 15px 0; color: #333;">Your Responses</h3>
+                <div class="results-grid" id="resultsGrid"></div>
+
+                <div class="navigation">
+                    <button class="btn" onclick="copyResults()">📋 Copy All Details</button>
+                    <button class="btn btn-secondary" onclick="resetPractice()">Start New Session</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let practiceData = {
+            topic: '',
+            description: '',
+            startQ: 1,
+            endQ: 10,
+            optionsCount: 4,
+            currentQuestion: 0,
+            answers: {}
+        };
+
+        const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+
+        document.getElementById('rangeToggle').addEventListener('change', function() {
+            const totalQDiv = document.getElementById('totalQuestionsDiv');
+            const rangeDiv = document.getElementById('rangeDiv');
+            
+            if (this.checked) {
+                totalQDiv.style.display = 'none';
+                rangeDiv.style.display = 'block';
+            } else {
+                totalQDiv.style.display = 'block';
+                rangeDiv.style.display = 'none';
+            }
+        });
+
+        function startPractice() {
+            const topic = document.getElementById('topicName').value.trim();
+            const desc = document.getElementById('topicDesc').value.trim();
+            const optionsCount = parseInt(document.getElementById('optionsCount').value);
+            const isRangeMode = document.getElementById('rangeToggle').checked;
+
+            if (!topic) {
+                alert('Please enter a topic name');
+                return;
+            }
+
+            if (isRangeMode) {
+                const from = parseInt(document.getElementById('rangeFrom').value);
+                const to = parseInt(document.getElementById('rangeTo').value);
+                
+                if (!from || !to) {
+                    alert('Please enter both range values');
+                    return;
+                }
+                
+                if (from >= to) {
+                    alert('End range must be greater than start range');
+                    return;
+                }
+
+                practiceData.startQ = from;
+                practiceData.endQ = to;
+            } else {
+                const total = parseInt(document.getElementById('totalQuestions').value);
+                
+                if (!total || total < 1) {
+                    alert('Please enter a valid number of questions');
+                    return;
+                }
+
+                practiceData.startQ = 1;
+                practiceData.endQ = total;
+            }
+
+            practiceData.topic = topic;
+            practiceData.description = desc;
+            practiceData.optionsCount = optionsCount;
+            practiceData.currentQuestion = 0;
+            practiceData.answers = {};
+
+            document.getElementById('displayTopic').textContent = topic;
+            document.getElementById('displayRange').textContent = `Q${practiceData.startQ} - Q${practiceData.endQ}`;
+
+            showScreen('practiceScreen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const totalQuestions = practiceData.endQ - practiceData.startQ + 1;
+            const currentIndex = practiceData.currentQuestion;
+            const currentQNum = practiceData.startQ + currentIndex;
+
+            const container = document.getElementById('questionContainer');
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-number">Question ${currentQNum}</div>
+                    <div class="options" id="optionsContainer"></div>
+                </div>
+            `;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            for (let i = 0; i < practiceData.optionsCount; i++) {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                if (practiceData.answers[currentQNum] === optionLabels[i]) {
+                    optionDiv.classList.add('selected');
+                }
+                optionDiv.innerHTML = `
+                    <div class="option-label">${optionLabels[i]}</div>
+                    <span>Option ${optionLabels[i]}</span>
+                `;
+                optionDiv.onclick = () => selectOption(currentQNum, optionLabels[i]);
+                optionsContainer.appendChild(optionDiv);
+            }
+
+            updateProgress();
+            updateNavigation();
+        }
+
+        function selectOption(questionNum, option) {
+            practiceData.answers[questionNum] = option;
+            renderQuestion();
+        }
+
+        function updateProgress() {
+            const totalQuestions = practiceData.endQ - practiceData.startQ + 1;
+            const progress = ((practiceData.currentQuestion + 1) / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function updateNavigation() {
+            const totalQuestions = practiceData.endQ - practiceData.startQ + 1;
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const finishBtn = document.getElementById('finishBtn');
+
+            prevBtn.disabled = practiceData.currentQuestion === 0;
+            
+            if (practiceData.currentQuestion === totalQuestions - 1) {
+                nextBtn.style.display = 'none';
+                finishBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                finishBtn.style.display = 'none';
+            }
+        }
+
+        function prevQuestion() {
+            if (practiceData.currentQuestion > 0) {
+                practiceData.currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            const totalQuestions = practiceData.endQ - practiceData.startQ + 1;
+            if (practiceData.currentQuestion < totalQuestions - 1) {
+                practiceData.currentQuestion++;
+                renderQuestion();
+            }
+        }
+
+        function finishPractice() {
+            showScreen('resultsScreen');
+            displayResults();
+        }
+
+        function displayResults() {
+            const totalQuestions = practiceData.endQ - practiceData.startQ + 1;
+            const answered = Object.keys(practiceData.answers).length;
+            const unanswered = totalQuestions - answered;
+
+            document.getElementById('totalQStat').textContent = totalQuestions;
+            document.getElementById('answeredStat').textContent = answered;
+            document.getElementById('unansweredStat').textContent = unanswered;
+            document.getElementById('resultsTopic').textContent = practiceData.topic;
+            document.getElementById('resultsRange').textContent = `Q${practiceData.startQ} - Q${practiceData.endQ}`;
+
+            const resultsGrid = document.getElementById('resultsGrid');
+            resultsGrid.innerHTML = '';
+
+            for (let i = practiceData.startQ; i <= practiceData.endQ; i++) {
+                const resultItem = document.createElement('div');
+                resultItem.className = 'result-item';
+                
+                if (practiceData.answers[i]) {
+                    resultItem.classList.add('answered');
+                    resultItem.innerHTML = `
+                        <div class="result-q">Q${i}</div>
+                        <div class="result-a">${practiceData.answers[i]}</div>
+                    `;
+                } else {
+                    resultItem.classList.add('unanswered');
+                    resultItem.innerHTML = `
+                        <div class="result-q">Q${i}</div>
+                        <div class="result-a">-</div>
+                    `;
+                }
+                
+                resultsGrid.appendChild(resultItem);
+            }
+        }
+
+        function copyResults() {
+            let text = `MCQ Practice Session Results\n`;
+            text += `================================\n\n`;
+            text += `Topic: ${practiceData.topic}\n`;
+            if (practiceData.description) {
+                text += `Description: ${practiceData.description}\n`;
+            }
+            text += `Question Range: ${practiceData.startQ} - ${practiceData.endQ}\n`;
+            text += `Total Questions: ${practiceData.endQ - practiceData.startQ + 1}\n`;
+            text += `Answered: ${Object.keys(practiceData.answers).length}\n`;
+            text += `Unanswered: ${(practiceData.endQ - practiceData.startQ + 1) - Object.keys(practiceData.answers).length}\n\n`;
+            text += `Responses:\n`;
+            text += `----------\n`;
+
+            for (let i = practiceData.startQ; i <= practiceData.endQ; i++) {
+                text += `Q${i}: ${practiceData.answers[i] || 'Not Answered'}\n`;
+            }
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ Results copied to clipboard!');
+            }).catch(() => {
+                alert('Failed to copy. Please try again.');
+            });
+        }
+
+        function resetPractice() {
+            practiceData = {
+                topic: '',
+                description: '',
+                startQ: 1,
+                endQ: 10,
+                optionsCount: 4,
+                currentQuestion: 0,
+                answers: {}
+            };
+            
+            document.getElementById('topicName').value = '';
+            document.getElementById('topicDesc').value = '';
+            document.getElementById('totalQuestions').value = '10';
+            document.getElementById('rangeFrom').value = '';
+            document.getElementById('rangeTo').value = '';
+            document.getElementById('optionsCount').value = '4';
+            document.getElementById('rangeToggle').checked = false;
+            document.getElementById('totalQuestionsDiv').style.display = 'block';
+            document.getElementById('rangeDiv').style.display = 'none';
+            
+            showScreen('setupScreen');
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.setup-screen, .practice-screen, .results-screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
