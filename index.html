@@ -382,6 +382,173 @@
             transform: translateX(30px);
         }
 
+        /* Dark Mode Toggle Button */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Option Label Style Toggle */
+        .label-style-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .label-toggle-btn {
+            padding: 8px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .label-toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .label-toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .container {
+            background: #0f3460;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .header {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+        }
+
+        body.dark-mode label,
+        body.dark-mode .question-number {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="number"],
+        body.dark-mode textarea,
+        body.dark-mode select {
+            background: #16213e;
+            color: #e0e0e0;
+            border-color: #1a1a2e;
+        }
+
+        body.dark-mode input:focus,
+        body.dark-mode textarea:focus,
+        body.dark-mode select:focus {
+            border-color: #667eea;
+            background: #1a1a2e;
+        }
+
+        body.dark-mode .question-card {
+            background: #16213e;
+            border-color: #1a1a2e;
+        }
+
+        body.dark-mode .question-card:hover {
+            border-color: #667eea;
+        }
+
+        body.dark-mode .option {
+            background: #0f3460;
+            border-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .option:hover {
+            background: #1a1a2e;
+            border-color: #667eea;
+        }
+
+        body.dark-mode .option-label {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .summary {
+            background: #16213e;
+            border-color: #1a1a2e;
+        }
+
+        body.dark-mode .summary-item {
+            border-bottom-color: #1a1a2e;
+        }
+
+        body.dark-mode .result-item {
+            background: #16213e;
+            border-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .result-item.answered {
+            background: #1a4d2e;
+            border-color: #28a745;
+        }
+
+        body.dark-mode .result-item.unanswered {
+            background: #4d3e1a;
+            border-color: #ffc107;
+        }
+
+        body.dark-mode .progress-bar {
+            background: #1a1a2e;
+        }
+
+        body.dark-mode .theme-toggle {
+            background: #16213e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .slider {
+            background-color: #1a1a2e;
+        }
+
+        body.dark-mode .label-toggle-btn {
+            background: #16213e;
+            border-color: #667eea;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .label-toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        body.dark-mode .stat-card {
+            background: linear-gradient(135deg, #16213e 0%, #0f3460 100%);
+        }
+
         @media (max-width: 768px) {
             .header h1 {
                 font-size: 1.8em;
@@ -402,6 +569,11 @@
     </style>
 </head>
 <body>
+    <!-- Dark Mode Toggle Button -->
+    <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+        🌙
+    </button>
+
     <div class="container">
         <div class="header">
             <h1>🎯 MCQ Practice Platform</h1>
@@ -450,6 +622,18 @@
                         <option value="4" selected>4 Options (A, B, C, D)</option>
                         <option value="5">5 Options (A, B, C, D, E)</option>
                     </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Option Label Style</label>
+                    <div class="label-style-toggle">
+                        <button type="button" class="label-toggle-btn active" onclick="setLabelStyle('letters')" id="lettersBtn">
+                            A, B, C, D
+                        </button>
+                        <button type="button" class="label-toggle-btn" onclick="setLabelStyle('numbers')" id="numbersBtn">
+                            1, 2, 3, 4
+                        </button>
+                    </div>
                 </div>
 
                 <button class="btn" onclick="startPractice()">Start Practice Session</button>
@@ -528,10 +712,12 @@
             endQ: 10,
             optionsCount: 4,
             currentQuestion: 0,
-            answers: {}
+            answers: {},
+            labelStyle: 'letters' // 'letters' or 'numbers'
         };
 
         const optionLabels = ['A', 'B', 'C', 'D', 'E'];
+        const optionNumbers = ['1', '2', '3', '4', '5'];
 
         document.getElementById('rangeToggle').addEventListener('change', function() {
             const totalQDiv = document.getElementById('totalQuestionsDiv');
@@ -612,17 +798,19 @@
             `;
 
             const optionsContainer = document.getElementById('optionsContainer');
+            const labels = practiceData.labelStyle === 'letters' ? optionLabels : optionNumbers;
+            
             for (let i = 0; i < practiceData.optionsCount; i++) {
                 const optionDiv = document.createElement('div');
                 optionDiv.className = 'option';
-                if (practiceData.answers[currentQNum] === optionLabels[i]) {
+                if (practiceData.answers[currentQNum] === labels[i]) {
                     optionDiv.classList.add('selected');
                 }
                 optionDiv.innerHTML = `
-                    <div class="option-label">${optionLabels[i]}</div>
-                    <span>Option ${optionLabels[i]}</span>
+                    <div class="option-label">${labels[i]}</div>
+                    <span>Option ${labels[i]}</span>
                 `;
-                optionDiv.onclick = () => selectOption(currentQNum, optionLabels[i]);
+                optionDiv.onclick = () => selectOption(currentQNum, labels[i]);
                 optionsContainer.appendChild(optionDiv);
             }
 
@@ -769,6 +957,47 @@
             });
             document.getElementById(screenId).classList.add('active');
         }
+
+        // Label Style Toggle Function
+        function setLabelStyle(style) {
+            practiceData.labelStyle = style;
+            
+            document.getElementById('lettersBtn').classList.remove('active');
+            document.getElementById('numbersBtn').classList.remove('active');
+            
+            if (style === 'letters') {
+                document.getElementById('lettersBtn').classList.add('active');
+            } else {
+                document.getElementById('numbersBtn').classList.add('active');
+            }
+        }
+
+        // Dark Mode Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeToggle = document.getElementById('themeToggle');
+            
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                themeToggle.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Load saved theme on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme');
+            const themeToggle = document.getElementById('themeToggle');
+            
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                themeToggle.textContent = '☀️';
+            }
+        });
     </script>
 </body>
 </html>
